@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rafyn Fitness Bot AI</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <style>
+    /* ----------------------------------------------------
+       DESIGN SYSTEM & CSS VARIABLES
+       ---------------------------------------------------- */
+    :root {
+      --font-heading: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      
+      /* Light Mode Palette */
+      --bg-primary: #ffffff;
+      --bg-secondary: #f9fafb;
+      --bg-sidebar: #17181c;
+      --sidebar-text: #ececf1;
+      --sidebar-hover: #2a2b32;
+      --sidebar-border: rgba(255, 255, 255, 0.08);
+      
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border-color: rgba(0, 0, 0, 0.08);
+      
+      --accent-color: #10b981;
+      --accent-hover: #059669;
+      --accent-gradient: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+      
+      /* Input Box */
+      --input-bg: #ffffff;
+      --input-border: rgba(0, 0, 0, 0.1);
+      --input-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+      
+      /* Chat Bubbles */
+      --msg-user-bg: #f3f4f6;
+      --msg-user-text: #1f2937;
+      --msg-bot-bg: transparent;
+      --msg-bot-text: #1f2937;
+      
+      --sidebar-width: 260px;
+      --transition-speed: 0.3s;
+    }
+
+    [data-theme="dark"] {
+      /* Dark Mode Palette */
+      --bg-primary: #0b0f19;
+      --bg-secondary: #0f1422;
+      --bg-sidebar: #07090f;
+      --sidebar-text: #e1e7f5;
+      --sidebar-hover: #161c2e;
+      --sidebar-border: rgba(255, 255, 255, 0.05);
+      
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border-color: rgba(255, 255, 255, 0.08);
+      
+      /* Input Box */
+      --input-bg: #111827;
+      --input-border: rgba(255, 255, 255, 0.08);
+      --input-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+      
+      /* Chat Bubbles */
+      --msg-user-bg: #1f2937;
+      --msg-user-text: #f3f4f6;
+      --msg-bot-bg: transparent;
+      --msg-bot-text: #f3f4f6;
+    }
+
+    /* ----------------------------------------------------
+       BASE STYLES & RESET
+       ---------------------------------------------------- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      transition: background-color var(--transition-speed), color var(--transition-speed);
+    }
+
+    /* Hide scrollbar defaults */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.5);
+    }
+
+    /* ----------------------------------------------------
+       LAYOUT: SIDEBAR
+       ---------------------------------------------------- */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--bg-sidebar);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      flex-shrink: 0;
+      border-right: 1px solid var(--sidebar-border);
+      transition: transform var(--transition-speed) ease;
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      padding: 20px 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-icon-wrapper {
+      background: var(--accent-gradient);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .btn-new-chat {
+      margin: 8px 16px;
+      padding: 12px;
+      background-color: transparent;
+      border: 1px solid var(--sidebar-border);
+      border-radius: 8px;
+      color: var(--sidebar-text);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .btn-new-chat:hover {
+      background-color: var(--sidebar-hover);
+      border-color: rgba(255,255,255,0.15);
+    }
+
+    .history-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px;
+    }
+
+    .history-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: rgba(255, 255, 255, 0.4);
+      margin-bottom: 8px;
+      margin-top: 16px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.85);
+      transition: background-color 0.2s, color 0.2s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .history-item:hover {
+      background-color: var(--sidebar-hover);
+      color: #ffffff;
+    }
+
+    .history-item i {
+      flex-shrink: 0;
+      opacity: 0.6;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--sidebar-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .profile-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #374151;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+
+    .profile-info {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .profile-name {
+      font-size: 0.85rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-role {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .sidebar-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.6);
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--sidebar-hover);
+      color: #ffffff;
+    }
+
+    /* ----------------------------------------------------
+       LAYOUT: MAIN CONTAINER
+       ---------------------------------------------------- */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      position: relative;
+      background-color: var(--bg-primary);
+      transition: background-color var(--transition-speed);
+    }
+
+    /* Mobile Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--bg-primary);
+      transition: background-color var(--transition-speed), border-color var(--transition-speed);
+      z-index: 10;
+    }
+
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-toggle-sidebar {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s;
+    }
+
+    .btn-toggle-sidebar:hover {
+      background-color: var(--bg-secondary);
+    }
+
+    .top-bar-title {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .btn-theme-toggle {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s;
+    }
+
+    .btn-theme-toggle:hover {
+      background-color: var(--bg-secondary);
+    }
+
+    /* ----------------------------------------------------
+       LANDING STATE (Welcome screen)
+       ---------------------------------------------------- */
+    .landing-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto;
+      width: 100%;
+      transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .landing-container.fade-out {
+      opacity: 0;
+      transform: translateY(-30px);
+      pointer-events: none;
+    }
+
+    .landing-logo {
+      width: 64px;
+      height: 64px;
+      background: var(--accent-gradient);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.2);
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .welcome-title {
+      font-family: var(--font-heading);
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle-text {
+      font-size: 1.25rem;
+      font-weight: 400;
+      color: var(--text-main);
+      margin-bottom: 36px;
+      opacity: 0.9;
+    }
+
+    .suggestions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 640px;
+      margin-top: 12px;
+    }
+
+    .suggestion-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .suggestion-card:hover {
+      background-color: var(--bg-primary);
+      border-color: var(--accent-color);
+      transform: translateY(-2px);
+      box-shadow: var(--input-shadow);
+    }
+
+    .suggestion-card h3 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .suggestion-card p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* ----------------------------------------------------
+       CHAT ACTIVE STATE: MESSAGES
+       ---------------------------------------------------- */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 16px;
+      display: none; /* Shown programmatically */
+      flex-direction: column;
+      gap: 24px;
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .chat-messages.active {
+      display: flex;
+    }
+
+    .message-row {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+      animation: message-fade-in 0.4s ease forwards;
+    }
+
+    @keyframes message-fade-in {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message-row.user {
+      justify-content: flex-end;
+    }
+
+    .message-row.bot {
+      justify-content: flex-start;
+    }
+
+    .message-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .message-row.bot .message-avatar {
+      background: var(--accent-gradient);
+      color: white;
+    }
+
+    .message-row.user .message-avatar {
+      background: #4b5563;
+      color: white;
+      order: 2;
+    }
+
+    .message-bubble {
+      max-width: calc(100% - 70px);
+      padding: 12px 18px;
+      border-radius: 16px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .message-row.user .message-bubble {
+      background-color: var(--msg-user-bg);
+      color: var(--msg-user-text);
+      border-top-right-radius: 4px;
+    }
+
+    .message-row.bot .message-bubble {
+      background-color: var(--msg-bot-bg);
+      color: var(--msg-bot-text);
+      border-top-left-radius: 4px;
+      padding-left: 4px; /* Align nicer without extra offset since background is transparent */
+    }
+
+    .message-bubble p {
+      margin-bottom: 10px;
+    }
+
+    .message-bubble p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Typing indicator styling */
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 4px;
+    }
+
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      background-color: var(--text-muted);
+      border-radius: 50%;
+      animation: typing-bounce 1.4s infinite ease-in-out both;
+    }
+
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes typing-bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1.0); }
+    }
+
+    /* ----------------------------------------------------
+       INPUT CONTAINER AREA
+       ---------------------------------------------------- */
+    .input-container {
+      padding: 12px 16px 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0) 0%, var(--bg-primary) 30%);
+      transition: background var(--transition-speed);
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+      z-index: 5;
+    }
+
+    /* Beautiful rounded input bar matching user screenshot */
+    .input-bar {
+      display: flex;
+      align-items: center;
+      background-color: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 28px;
+      padding: 6px 8px 6px 16px;
+      box-shadow: var(--input-shadow);
+      transition: border-color 0.2s, box-shadow 0.2s, background-color var(--transition-speed);
+      width: 100%;
+      max-width: 768px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .input-bar:focus-within {
+      border-color: rgba(16, 185, 129, 0.4);
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.08), var(--input-shadow);
+    }
+
+    .btn-action-plus {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s, color 0.2s;
+      flex-shrink: 0;
+      margin-right: 8px;
+    }
+
+    .btn-action-plus:hover {
+      background-color: var(--bg-secondary);
+      color: var(--text-main);
+    }
+
+    .chat-textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      padding: 8px 0;
+      max-height: 200px;
+      height: 36px;
+      line-height: 1.35;
+      overflow-y: auto;
+    }
+
+    .chat-textarea::placeholder {
+      color: #9ca3af;
+    }
+
+    .btn-send {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: #e5e7eb; /* Default disabled grey */
+      color: #9ca3af;
+      border: none;
+      cursor: not-allowed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s, color 0.2s, transform 0.1s;
+      flex-shrink: 0;
+      margin-left: 8px;
+    }
+
+    /* Send button matches grey circle + white arrow in user image */
+    .btn-send i {
+      width: 18px;
+      height: 18px;
+      color: #ffffff; /* White arrow */
+    }
+
+    .btn-send.active {
+      background-color: #9ca3af; /* Active state matching user screenshot - grey circle, white arrow */
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    /* Highlight it with accent color if desired, but let's keep it close to screenshot and colorize it slightly to look premium */
+    .btn-send.active:hover {
+      background-color: var(--accent-color);
+      transform: scale(1.05);
+    }
+
+    .disclaimer-text {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 10px;
+      opacity: 0.8;
+    }
+
+    /* ----------------------------------------------------
+       SIDEBAR OVERLAY BACKDROP FOR MOBILE
+       ---------------------------------------------------- */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(0, 0, 0, 0.4);
+      z-index: 90;
+      opacity: 0;
+      transition: opacity var(--transition-speed) ease;
+    }
+
+    /* ----------------------------------------------------
+       RESPONSIVENESS (MOBILE AND TABLETS)
+       ---------------------------------------------------- */
+    @media (max-width: 768px) {
+      body {
+        position: relative;
+      }
+      
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        height: 100%;
+        transform: translateX(-100%);
+        box-shadow: 10px 0 30px rgba(0,0,0,0.15);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-overlay.active {
+        display: block;
+        opacity: 1;
+      }
+
+      .suggestions-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .welcome-title {
+        font-size: 1.75rem;
+      }
+
+      .subtitle-text {
+        font-size: 1.05rem;
+        margin-bottom: 24px;
+      }
+
+      .landing-container {
+        padding: 16px;
+        justify-content: flex-start;
+        padding-top: 40px;
+      }
+
+      .input-container {
+        padding: 8px 12px 16px;
+      }
+    }
+
+    /* Animations for active elements */
+    .fade-in {
+      animation: fadeIn 0.3s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar overlay (mobile only) -->
+  <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+  <!-- Sidebar Navigation Drawer -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon-wrapper">
+          <i data-lucide="dumbbell"></i>
+        </div>
+        <span>Rafyn Fitness</span>
+      </div>
+      <button class="icon-btn btn-close-sidebar" id="btn-close-sidebar" style="display: none;">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <button class="btn-new-chat" id="btn-new-chat">
+      <i data-lucide="plus"></i>
+      <span>New session</span>
+    </button>
+
+    <div class="history-container">
+      <div class="history-label">Recent Chats</div>
+      <div class="history-item" onclick="loadSuggestedChat('Workout Split Plan')">
+        <i data-lucide="message-square" style="width: 16px; height: 16px;"></i>
+        <span>Workout Split Plan</span>
+      </div>
+      <div class="history-item" onclick="loadSuggestedChat('Diet Routine & Calories')">
+        <i data-lucide="message-square" style="width: 16px; height: 16px;"></i>
+        <span>Diet Routine & Calories</span>
+      </div>
+      <div class="history-item" onclick="loadSuggestedChat('HIIT Cardio Routine')">
+        <i data-lucide="message-square" style="width: 16px; height: 16px;"></i>
+        <span>HIIT Cardio Routine</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="profile-section">
+        <div class="avatar">R</div>
+        <div class="profile-info">
+          <div class="profile-name">Rafyn Athlete</div>
+          <div class="profile-role">Free Tier Plan</div>
+        </div>
+      </div>
+      <div class="sidebar-actions">
+        <button class="icon-btn" title="Toggle Theme" id="btn-sidebar-theme-toggle">
+          <i data-lucide="sun"></i>
+        </button>
+        <button class="icon-btn" title="Clear Conversations" onclick="clearConversation()">
+          <i data-lucide="trash-2"></i>
+        </button>
+        <button class="icon-btn" title="Account Settings">
+          <i data-lucide="settings"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Chat Workspace -->
+  <main class="main-content">
+    
+    <!-- Top Nav Header -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button class="btn-toggle-sidebar" id="btn-menu-toggle" aria-label="Toggle Navigation">
+          <i data-lucide="menu"></i>
+        </button>
+        <span class="top-bar-title" id="chat-title">Rafyn Fitness AI</span>
+      </div>
+      <button class="btn-theme-toggle" id="btn-header-theme-toggle" aria-label="Toggle Theme">
+        <i data-lucide="moon"></i>
+      </button>
+    </header>
+
+    <!-- Initial Landing State (Welcome Screen) -->
+    <div id="landing-state" class="landing-container">
+      <div class="landing-logo">
+        <i data-lucide="dumbbell" style="width: 32px; height: 32px;"></i>
+      </div>
+      <h1 class="welcome-title">Welcome to Rafyn Fitness Bot</h1>
+      <p class="subtitle-text">What's on your mind today?</p>
+
+      <div class="suggestions-grid">
+        <div class="suggestion-card" onclick="selectSuggestion('Create a 4-day workout split for muscle building')">
+          <h3>Build Muscle</h3>
+          <p>Create a 4-day workout split optimized for muscle building</p>
+        </div>
+        <div class="suggestion-card" onclick="selectSuggestion('Give me 5 high-protein breakfast ideas')">
+          <h3>High Protein Diet</h3>
+          <p>5 quick and healthy breakfast options rich in protein</p>
+        </div>
+        <div class="suggestion-card" onclick="selectSuggestion('What are the best stretching exercises for lower back pain?')">
+          <h3>Relieve Pain</h3>
+          <p>Stretching exercises and mobility routines for lower back pain</p>
+        </div>
+        <div class="suggestion-card" onclick="selectSuggestion('How much water should I drink daily when working out?')">
+          <h3>Hydration Tips</h3>
+          <p>Daily hydration guide for active lifters and cardio athletes</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Chat Conversation List -->
+    <div id="chat-messages" class="chat-messages">
+      <!-- Bubbles will be dynamically added here -->
+    </div>
+
+    <!-- Bottom Input Controls -->
+    <div class="input-container">
+      <div class="input-bar">
+        <button class="btn-action-plus" title="Add Attachment/Details">
+          <i data-lucide="plus" style="width: 20px; height: 20px;"></i>
+        </button>
+        <textarea 
+          id="chat-input" 
+          class="chat-textarea" 
+          placeholder="Ask anything" 
+          rows="1"
+          autocomplete="off"
+        ></textarea>
+        <button id="btn-send" class="btn-send" title="Send Message">
+          <i data-lucide="arrow-up"></i>
+        </button>
+      </div>
+      <div class="disclaimer-text">
+        Rafyn Fitness Bot can make mistakes. Consider checking important information.
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ----------------------------------------------------
+       JAVASCRIPT LOGIC
+       ---------------------------------------------------- -->
+  <script>
+    // Elements Cache
+    const htmlElement = document.documentElement;
+    const body = document.body;
+    const landingState = document.getElementById('landing-state');
+    const chatMessages = document.getElementById('chat-messages');
+    const chatInput = document.getElementById('chat-input');
+    const btnSend = document.getElementById('btn-send');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebar-overlay');
+    const btnMenuToggle = document.getElementById('btn-menu-toggle');
+    const btnCloseSidebar = document.getElementById('btn-close-sidebar');
+    const btnHeaderThemeToggle = document.getElementById('btn-header-theme-toggle');
+    const btnSidebarThemeToggle = document.getElementById('btn-sidebar-theme-toggle');
+    const btnNewChat = document.getElementById('btn-new-chat');
+    const chatTitle = document.getElementById('chat-title');
+
+    // Global state
+    let isLandingVisible = true;
+
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // ----------------------------------------------------
+    // THEME TOGGLE LOGIC
+    // ----------------------------------------------------
+    function toggleTheme() {
+      const currentTheme = htmlElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      htmlElement.setAttribute('data-theme', newTheme);
+      
+      // Update theme toggle icons
+      const themeIcons = [btnHeaderThemeToggle, btnSidebarThemeToggle];
+      themeIcons.forEach(btn => {
+        const icon = btn.querySelector('i');
+        if (newTheme === 'dark') {
+          icon.setAttribute('data-lucide', 'sun');
+        } else {
+          icon.setAttribute('data-lucide', 'moon');
+        }
+      });
+      lucide.createIcons();
+    }
+
+    btnHeaderThemeToggle.addEventListener('click', toggleTheme);
+    btnSidebarThemeToggle.addEventListener('click', toggleTheme);
+
+    // ----------------------------------------------------
+    // RESPONSIVE SIDEBAR MOBILE LOGIC
+    // ----------------------------------------------------
+    function openSidebar() {
+      sidebar.classList.add('open');
+      sidebarOverlay.classList.add('active');
+    }
+
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      sidebarOverlay.classList.remove('active');
+    }
+
+    btnMenuToggle.addEventListener('click', () => {
+      if (window.innerWidth <= 768) {
+        openSidebar();
+      } else {
+        // Desktop toggle: hide sidebar completely or show
+        if (sidebar.style.display === 'none') {
+          sidebar.style.display = 'flex';
+        } else {
+          sidebar.style.display = 'none';
+        }
+      }
+    });
+
+    sidebarOverlay.addEventListener('click', closeSidebar);
+    btnCloseSidebar.addEventListener('click', closeSidebar);
+
+    // Adjust close button visibility on resize
+    function handleResize() {
+      if (window.innerWidth <= 768) {
+        btnCloseSidebar.style.display = 'flex';
+      } else {
+        btnCloseSidebar.style.display = 'none';
+        sidebar.classList.remove('open');
+        sidebarOverlay.classList.remove('active');
+        sidebar.style.display = 'flex';
+      }
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize(); // trigger on load
+
+    // ----------------------------------------------------
+    // TEXTAREA AUTO-GROW & BUTTON ACTIVATION
+    // ----------------------------------------------------
+    chatInput.addEventListener('input', () => {
+      // Auto grow
+      chatInput.style.height = '36px';
+      const scrollHeight = chatInput.scrollHeight;
+      if (scrollHeight > 36) {
+        chatInput.style.height = Math.min(scrollHeight, 200) + 'px';
+      }
+      
+      // Toggle Send Button active state
+      if (chatInput.value.trim().length > 0) {
+        btnSend.classList.add('active');
+      } else {
+        btnSend.classList.remove('active');
+      }
+    });
+
+    // ----------------------------------------------------
+    // CONVERSATION & STATE MANAGEMENT
+    // ----------------------------------------------------
+    function hideLandingState() {
+      if (isLandingVisible) {
+        landingState.classList.add('fade-out');
+        
+        // Wait for CSS fadeout transition before removing flow layout and displaying messages
+        setTimeout(() => {
+          landingState.style.display = 'none';
+          chatMessages.classList.add('active');
+          isLandingVisible = false;
+        }, 300);
+      }
+    }
+
+    function showLandingState() {
+      chatMessages.innerHTML = '';
+      chatMessages.classList.remove('active');
+      landingState.style.display = 'flex';
+      // Force repaint
+      landingState.offsetHeight;
+      landingState.classList.remove('fade-out');
+      isLandingVisible = true;
+      chatTitle.textContent = "Rafyn Fitness AI";
+    }
+
+    btnNewChat.addEventListener('click', () => {
+      showLandingState();
+      chatInput.value = '';
+      chatInput.style.height = '36px';
+      btnSend.classList.remove('active');
+    });
+
+    function selectSuggestion(text) {
+      chatInput.value = text;
+      btnSend.classList.add('active');
+      submitMessage();
+    }
+
+    function loadSuggestedChat(title) {
+      hideLandingState();
+      chatTitle.textContent = title;
+      chatMessages.innerHTML = '';
+      
+      // Mock conversation load
+      appendMessage('user', `Help me with: ${title}`);
+      
+      // Mock bot typing & response
+      showTypingIndicator();
+      setTimeout(() => {
+        removeTypingIndicator();
+        appendMessage('bot', `Sure, let's look into **${title}**. Rafyn Fitness Bot can help you organize your training program, track macros, and structure your diet schedule. What specific questions do you have?`);
+      }, 1000);
+      
+      if (window.innerWidth <= 768) {
+        closeSidebar();
+      }
+    }
+
+    function clearConversation() {
+      if (confirm("Are you sure you want to clear your current conversation?")) {
+        showLandingState();
+      }
+    }
+
+    // ----------------------------------------------------
+    // RENDER MESSAGES & INTERACTION WITH BACKEND
+    // ----------------------------------------------------
+    function appendMessage(sender, text) {
+      const messageRow = document.createElement('div');
+      messageRow.classList.add('message-row', sender);
+      
+      const avatar = document.createElement('div');
+      avatar.classList.add('message-avatar');
+      
+      if (sender === 'bot') {
+        avatar.innerHTML = '<i data-lucide="dumbbell" style="width: 18px; height: 18px;"></i>';
+      } else {
+        avatar.innerHTML = '<i data-lucide="user" style="width: 18px; height: 18px;"></i>';
+      }
+      
+      const bubble = document.createElement('div');
+      bubble.classList.add('message-bubble');
+      
+      // Basic markdown parsing for paragraphs and bold text
+      let formattedText = text
+        .replace(/\n/g, '<br>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      
+      bubble.innerHTML = `<p>${formattedText}</p>`;
+      
+      messageRow.appendChild(avatar);
+      messageRow.appendChild(bubble);
+      chatMessages.appendChild(messageRow);
+      
+      // Update icons in newly created element
+      lucide.createIcons();
+      
+      // Scroll to bottom
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    let typingIndicatorElement = null;
+
+    function showTypingIndicator() {
+      if (typingIndicatorElement) return;
+
+      const messageRow = document.createElement('div');
+      messageRow.classList.add('message-row', 'bot');
+      messageRow.id = 'typing-indicator-row';
+      
+      const avatar = document.createElement('div');
+      avatar.classList.add('message-avatar');
+      avatar.innerHTML = '<i data-lucide="dumbbell" style="width: 18px; height: 18px;"></i>';
+      
+      const bubble = document.createElement('div');
+      bubble.classList.add('message-bubble');
+      bubble.innerHTML = `
+        <div class="typing-indicator">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      `;
+      
+      messageRow.appendChild(avatar);
+      messageRow.appendChild(bubble);
+      chatMessages.appendChild(messageRow);
+      
+      typingIndicatorElement = messageRow;
+      lucide.createIcons();
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      if (typingIndicatorElement) {
+        typingIndicatorElement.remove();
+        typingIndicatorElement = null;
+      }
+    }
+
+    // Submit Message Action
+    function submitMessage() {
+      const msg = chatInput.value.trim();
+      if (!msg) return;
+      
+      // Clear input
+      chatInput.value = '';
+      chatInput.style.height = '36px';
+      btnSend.classList.remove('active');
+      
+      // Transitions state if landing is still visible
+      hideLandingState();
+      
+      // Append user bubble
+      appendMessage('user', msg);
+      
+      // Show typing indicator
+      showTypingIndicator();
+      
+      // Make asynchronous request to Flask backend /get endpoint
+      fetch(`/get?msg=${encodeURIComponent(msg)}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error("Network response was not ok");
+          }
+          return response.text();
+        })
+        .then(data => {
+          removeTypingIndicator();
+          // Typewriter effect simulation for bot response
+          appendMessageWithTypingEffect(data);
+        })
+        .catch(error => {
+          console.error("Error connecting to chatbot API:", error);
+          removeTypingIndicator();
+          appendMessage('bot', "I'm having trouble connecting to the trainer database right now. Please make sure the Flask application is running properly!");
+        });
+    }
+
+    // Typewriter effect simulator for that premium AI feel
+    function appendMessageWithTypingEffect(fullText) {
+      const messageRow = document.createElement('div');
+      messageRow.classList.add('message-row', 'bot');
+      
+      const avatar = document.createElement('div');
+      avatar.classList.add('message-avatar');
+      avatar.innerHTML = '<i data-lucide="dumbbell" style="width: 18px; height: 18px;"></i>';
+      
+      const bubble = document.createElement('div');
+      bubble.classList.add('message-bubble');
+      messageRow.appendChild(avatar);
+      messageRow.appendChild(bubble);
+      
+      chatMessages.appendChild(messageRow);
+      lucide.createIcons();
+
+      // Words array to simulate typing by words (faster & smoother than character-by-character)
+      const words = fullText.split(' ');
+      let currentWordIndex = 0;
+      let displayedText = '';
+
+      function typeNextWord() {
+        if (currentWordIndex < words.length) {
+          displayedText += (currentWordIndex === 0 ? '' : ' ') + words[currentWordIndex];
+          
+          let formattedText = displayedText
+            .replace(/\n/g, '<br>')
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+          bubble.innerHTML = `<p>${formattedText}</p>`;
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+          
+          currentWordIndex++;
+          // Variable delay to mimic reading/writing speeds
+          const delay = Math.random() * 80 + 40; 
+          setTimeout(typeNextWord, delay);
+        }
+      }
+      
+      typeNextWord();
+    }
+
+    // Submit triggers
+    btnSend.addEventListener('click', submitMessage);
+    
+    chatInput.addEventListener('keydown', (e) => {
+      // Enter submits, Shift+Enter inserts newline
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        submitMessage();
+      }
+    });
+  </script>
+</body>
+</html>
